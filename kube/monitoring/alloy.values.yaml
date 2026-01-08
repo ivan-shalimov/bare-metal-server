@@ -1,0 +1,152 @@
+
+## Various Alloy settings. For backwards compatibility with the grafana-agent
+## chart, this field may also be called "agent". Naming this field "agent" is
+## deprecated and will be removed in a future release.
+alloy:
+  extraPorts:
+  - name: "otelgrpc"
+    port: 4317
+    targetPort: 4317
+    protocol: "TCP"
+  - name: "otelhttp"
+    port: 4318
+    targetPort: 4318
+    protocol: "TCP"
+
+  resources:
+    requests:
+      cpu: 25m
+      memory: 312Mi
+    limits:
+      cpu: 75m
+      memory: 512Mi
+
+  configMap:
+    content: |-
+      // Write your Alloy config here:
+      // endpoints to write
+      prometheus.remote_write "main_metrics" {
+        endpoint {
+          url = "http://prometheus-server:8089/api/v1/write"
+        }
+      }
+
+      otelcol.exporter.prometheus "main_metrics" {
+        forward_to = [prometheus.remote_write.main_metrics.receiver]
+      }
+
+      loki.write "main_logs" {
+        endpoint {
+          url = "http://loki:3100/loki/api/v1/push"
+          http_headers = {
+            "X-Scope-OrgId" = ["k3s"],
+          }
+        }
+      }
+
+      otelcol.exporter.loki "main_logs" {
+        forward_to = [loki.write.main_logs.receiver]
+      }
+
+      otelcol.exporter.otlp "main_traces" {
+        client {
+          endpoint = "traces-tempo:4317"
+              tls {
+                  insecure             = true
+                  insecure_skip_verify = true
+              }
+        }
+      }
+
+      otelcol.processor.batch "main" {
+        output {
+          metrics = [otelcol.exporter.prometheus.main_metrics.input]
+          logs    = [otelcol.exporter.loki.main_logs.input]
+          traces  = [otelcol.exporter.otlp.main_traces.input]
+        }
+      }
+
+      // main input of open telemetry
+      otelcol.receiver.otlp "main_input" {
+        grpc {
+          endpoint = "0.0.0.0:4317"
+        }
+
+        http {
+          endpoint = "0.0.0.0:4318"
+        }
+
+        output {
+          metrics = [otelcol.processor.batch.main.input]
+          logs    = [otelcol.processor.batch.main.input]
+          traces  = [otelcol.processor.batch.main.input]
+        }
+      }
+  # -- Minimum stability level of components and behavior to enable. Must be
+  # one of "experimental", "public-preview", or "generally-available".
+  stabilityLevel: "generally-available"
+
+  # -- Path to where Grafana Alloy stores data (for example, the Write-Ahead Log).
+  # By default, data is lost between reboots.
+  storagePath: /tmp/alloy
+
+  # -- Enables Grafana Alloy container's http server port.
+  enableHttpServerPort: true
+
+  # -- Address to listen for traffic on. 0.0.0.0 exposes the UI to other
+  # containers.
+  listenAddr: 0.0.0.0
+
+  # -- Port to listen for traffic on.
+  listenPort: 12345
+
+  # -- Scheme is needed for readiness probes. If enabling tls in your configs, set to "HTTPS"
+  listenScheme: HTTP
+
+  # -- Initial delay for readiness probe.
+  initialDelaySeconds: 10
+
+  # -- Timeout for readiness probe.
+  timeoutSeconds: 1
+
+  # --  Base path where the UI is exposed.
+  uiPathPrefix: /
+
+  # -- Enables sending Grafana Labs anonymous usage stats to help improve Grafana
+  # Alloy.
+  enableReporting: true
+
+rbac:
+  # -- Whether to create RBAC resources for Alloy.
+  create: false
+
+serviceAccount:
+  # -- Whether to create a service account for the Grafana Alloy deployment.
+  create: false
+
+controller:
+  # -- Type of controller to use for deploying Grafana Alloy in the cluster.
+  # Must be one of 'daemonset', 'deployment', or 'statefulset'.
+  type: 'deployment'
+
+  # -- Number of pods to deploy. Ignored when controller.type is 'daemonset'.
+  replicas: 1
+
+service:
+  # -- Creates a Service for the controller's pods.
+  enabled: true
+  # -- Service type
+  type: LoadBalancer
+  # -- NodePort port. Only takes effect when `service.type: NodePort`
+  nodePort: 31128
+  # -- Cluster IP, can be set to None, empty "" or an IP address
+  clusterIP: ''
+  # -- Value for internal traffic policy. 'Cluster' or 'Local'
+  internalTrafficPolicy: Cluster
+  annotations: {}
+    # cloud.google.com/load-balancer-type: Internal
+
+# Options for the extra controller used for config reloading.
+configReloader:
+  # -- Enables automatically reloading when the Alloy config changes.
+  enabled: false ## config is set statically above

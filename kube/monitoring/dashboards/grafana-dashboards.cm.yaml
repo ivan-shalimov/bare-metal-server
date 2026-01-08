@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  k3s-cluster-monitoring.json: {{ .Files.Get "k3s-cluster-monitoring.json" | indent 4 }}
+  aspnet-core.json:  {{ .Files.Get "aspnet-core.json" | indent 4 }}
+  aspnet-core-endpoint.json: {{ .Files.Get "aspnet-core-endpoint.json" | indent 4 }}

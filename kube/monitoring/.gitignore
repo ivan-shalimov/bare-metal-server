@@ -1,0 +1,16 @@
+# Ignore Kubernetes secrets
+secrets/*.yaml
+*.secret.yaml
+*secret.yaml
+
+# Ignore local configuration overrides
+local-config/*.yaml
+config-local.yaml
+
+# Ignore generated files (e.g., from templating engines)
+generated/*.yaml
+temp-manifests/*.yaml
+
+# Ignore build output or temporary files
+build/*.yaml
+*.tmp.yaml

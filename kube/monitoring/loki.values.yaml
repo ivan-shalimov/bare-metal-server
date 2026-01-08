@@ -1,0 +1,120 @@
+loki:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      cpu: 100m
+      memory: 512Mi
+  commonConfig:
+    replication_factor: 1
+  schemaConfig:
+    configs:
+      - from: "2024-04-01"
+        store: tsdb
+        object_store: s3
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+  pattern_ingester:
+      enabled: true
+  limits_config:
+    allow_structured_metadata: true
+    volume_enabled: true
+  ruler:
+    enable_api: true
+
+# Configuration for the single binary node(s)
+singleBinary:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 512Mi
+  #   limits:
+  #     cpu: 150m
+  #     memory: 1GiB
+
+# Configuration for the gateway
+gateway:
+  deploymentStrategy:
+    type: Recreate
+  service:
+    port: 3100
+    type: LoadBalancer
+  resources:
+    requests:
+      cpu: 15m
+      memory: 256Mi
+    limits:
+      cpu: 50m
+      memory: 512Mi
+
+# The Loki canary pushes logs to and queries from this loki installation to test
+# that it's working correctly
+lokiCanary:
+  enabled: true
+  resources:
+    requests:
+      cpu: 15m
+      memory: 256Mi
+    limits:
+      cpu: 75m
+      memory: 512Mi
+
+minio:
+  enabled: true
+  resources:
+    requests:
+      cpu: 15m
+      memory: 512Mi
+  #   limits:
+  #     cpu: 75m
+  #     memory: 1GiB
+
+deploymentMode: SingleBinary
+    
+resultsCache:
+  # -- Specifies whether memcached based results-cache should be enabled
+  enabled: true
+  resources:
+    requests:
+      cpu: 15m
+      memory: 256Mi
+    limits:
+      cpu: 75m
+      memory: 512Mi
+
+chunksCache:
+  # -- Append to the name of the resources to make names different for l1 and l2
+  suffix: ""
+  # -- Specifies whether memcached based chunks-cache should be enabled
+  enabled: false
+
+# Zero out replica counts of other deployment modes
+backend:
+  replicas: 0
+read:
+  replicas: 0
+write:
+  replicas: 0
+
+ingester:
+  replicas: 0
+querier:
+  replicas: 0
+queryFrontend:
+  replicas: 0
+queryScheduler:
+  replicas: 0
+distributor:
+  replicas: 0
+compactor:
+  replicas: 0
+indexGateway:
+  replicas: 0
+bloomCompactor:
+  replicas: 0
+bloomGateway:
+  replicas: 0
