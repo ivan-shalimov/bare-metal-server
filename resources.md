@@ -1,4 +1,4 @@
-#  Kube K3s server
+#  Kube server
 There is only one main node which runs on Intel NUC7JY Mini(Intel NUC7JY Mini ( Intel Celeron J4005 2.7 GHz , 8 GB DDR4 , 128 ГБ SSD, bluetooth 5.1 , WiFi-6 , Fedora Core OS)
 
  ## Main node
