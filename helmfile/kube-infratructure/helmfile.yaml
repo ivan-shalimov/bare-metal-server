@@ -1,0 +1,69 @@
+# Helmfile configuration
+# Documentation: https://helmfile.readthedocs.io/
+
+# Common Helm defaults applied to all releases
+helmDefaults:
+  createNamespace: true
+  wait: true
+  timeout: 300
+  kubeContext: microk8s
+  # kubeContext: default
+
+# Helm chart repositories
+repositories:
+  - name: prometheus-community
+    url: https://prometheus-community.github.io/helm-charts
+  - name: grafana
+    url: https://grafana.github.io/helm-charts
+
+# Helm releases
+releases:
+  - name: loki
+    namespace: monitoring
+    chart: grafana/loki
+    version: 7.7.0
+    values:
+      - values/loki.yaml
+    # needs:
+    #   - prometheus # loki does not report insall by some reason if it runs with prometheus
+
+  - name: traces
+    namespace: monitoring
+    chart: grafana/tempo
+    version: 1.23.3
+    values:
+      - values/tempo.yaml
+
+  - name: prometheus
+    namespace: monitoring
+    chart: prometheus-community/prometheus
+    version: 31.1.0
+    values:
+      - values/prometheus.yaml
+
+  - name: grafana-dashboards
+    namespace: monitoring
+    chart: ./custom-charts/grafana-dashboards
+      
+  - name: grafana
+    namespace: monitoring
+    chart: grafana/grafana
+    version: 9.4.3
+    values:
+      - values/grafana.yaml
+    needs:
+      - monitoring/grafana-dashboards
+      - traces
+      - prometheus
+      - loki
+      
+  - name: optl
+    namespace: monitoring
+    chart: grafana/alloy
+    version: 1.2.1
+    values:
+      - values/alloy.yaml
+    needs:
+      - traces
+      - prometheus
+      - loki

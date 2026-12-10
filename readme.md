@@ -28,16 +28,17 @@ sudo systemctl enable --now ssh
 sudo systemctl status ssh
 ~~~
 
-### Set up SSH key authentication on Personal machine
+### Set up SSH key authentication on Client Personal machine
 
 1. Generate a key pair on your client computer with pathphrase(first@name).
 ~~~
 ssh-keygen -o -a 200 -t ed25519 -f "$env:USERPROFILE\.ssh\server_access_id_ed25519" -C "ivan.shalimov@outlook.com" 
 ~~~
 
-2. Copy your public key to server: Run 
+2. Copy your public key to server
+got ssh directory and run(using Git bush) 
 ~~~
-ssh-copy-id -i "$env:USERPROFILE\.ssh\server_access_id_ed25519.pub" ivan@192.168.0.100 
+ssh-copy-id -i server_access_id_ed25519.pub ivan@192.168.0.100 
 ~~~
 
 3. Use ssh client to access server for example MobaXterm
@@ -55,25 +56,126 @@ sudo snap install microk8s --classic
 ~~~
 sudo usermod -a -G microk8s $USER
 ~~~
-
+re-enter
+~~~
+su - $USER
+~~~
 3. Check the status while Kubernetes starts
 ~~~
 microk8s status --wait-ready
 ~~~
 
-3. Turn on the services
+3. Turn on/off the services
+off ha-cluster it is needed only for multy nodes configuration
+~~~
+microk8s disable ha-cluster --force
+~~~
+on needed services
 ~~~
 microk8s enable dns &&
 microk8s enable registry && 
 microk8s enable hostpath-storage && 
-microk8s enable helm3 && 
-microk8s enable metallb:192.168.0.100-192.168.0.100
+microk8s enable metallb:192.168.0.200-192.168.0.200
 ~~~
 
 4. Ensure standard kubeconfig exists
 mkdir -p ~/.kube &&
 microk8s config > ~/.kube/config &&
 chmod 600 ~/.kube/config
+
+### Install infrastructure with Helmfile
+
+Helm pluggins required PowerShel7
+to instal run
+~~~
+winget install --id Microsoft.PowerShell --source winget
+~~~
+
+For now I chose install Helmfile on windows
+so firstly need to install Scoop https://scoop.sh/#/
+
+run in powershell
+~~~
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+~~~
+
+then install helmfile
+~~~
+scoop install helmfile
+~~~
+
+reopen terminal and init Helmfile (install required packages if needed)
+~~~
+helmfile init
+~~~
+
+go to helmfile project directory helmfile\kube-infratructure aand run
+~~~
+helmfile diff
+~~~
+to check what will be changed
+
+if everything is OK apply with the follwoing command 
+
+~~~
+helmfile apply
+~~~
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Install Docker on Server
+
+1. Install Docker Engine on Ubuntu
+~~~
+# Add Docker's official GPG key and repository
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://docker.com -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://docker.com \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# Install Docker Engine and CLI
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io
+
+# Allow your user to run Docker without sudo
+sudo usermod -aG docker "$USER"
+newgrp docker
+~~~
 
 ### Install Git on Server
 
@@ -138,8 +240,15 @@ cd /home/ivan
 git clone git@github.com:ivan-shalimov/bare-metal-server.git
 ~~~
 
+### Install 
+
 ### Install Helmfile 
 https://helmfile.readthedocs.io/en/latest/
+
+1. Install standalone helm
+~~~
+sudo snap install helm --classic
+~~~
 
 1. Go to cloned repo and make script executable 
 ~~~

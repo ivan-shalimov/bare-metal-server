@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  aspnet-core.json: |-
+{{ .Files.Get "files/asp-net-core.json" | indent 4 }}
+  aspnet-core-endpoint.json: |-
+{{ .Files.Get "files/asp-net-core-endpoints.json" | indent 4 }}
