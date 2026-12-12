@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-sql-dpl
+  namespace: data-storage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ms-sql
+  template:
+    metadata:
+      labels:
+        app: ms-sql
+    spec:
+      containers:
+      - name: ms-sql
+        image: mcr.microsoft.com/mssql/server:2019-latest
+        resources:
+          requests:
+            memory: "700Mi"
+            cpu: "250m"
+          limits:
+            memory: "1.5Gi"
+            cpu: "500m"
+        ports:
+        - containerPort: 1433
+        env:
+        - name: ACCEPT_EULA
+          value: "Y"
+        - name: MSSQL_PID
+          value: "Express"
+        - name: MSSQL_MEMORY_LIMIT_MB
+          value: "1000"
+        - name: SA_PASSWORD
+          valueFrom: 
+            secretKeyRef:
+              name: ms-sql-scr
+              key: ms-sql-sa-password
+        volumeMounts:
+        - name: mssql-data
+          mountPath: /var/opt/mssql
+      volumes:
+      - name: mssql-data
+        persistentVolumeClaim:
+          claimName: ms-sql-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-sql-srv
+  namespace: data-storage
+spec:
+  selector:
+    app: ms-sql
+  type: LoadBalancer
+  ports:
+  - port: 1433
+    targetPort: 1433
+
