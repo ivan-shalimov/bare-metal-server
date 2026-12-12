@@ -1,0 +1,25 @@
+[
+  {
+    "version" : 2
+  },
+  {
+    "action" : {
+      "script" : ".fork/encrypt.sh",
+      "showOutput" : true,
+      "type" : "sh",
+      "waitForExit" : true
+    },
+    "name" : "Encrypt Secrets",
+    "target" : "revision"
+  },
+  {
+    "action" : {
+      "script" : ".fork/decrypt.sh",
+      "showOutput" : true,
+      "type" : "sh",
+      "waitForExit" : true
+    },
+    "name" : "Decrypt Secrets",
+    "target" : "revision"
+  }
+]
