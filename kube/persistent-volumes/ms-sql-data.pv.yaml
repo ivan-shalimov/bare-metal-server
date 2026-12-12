@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ms-sql-data-pv
+spec:
+  hostPath:
+    path: "/var/kube-data/ms-sql-data"
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: host-var-kube-data-sc
+  capacity:
+    storage: 4Gi
+  accessModes:
+    - ReadWriteOnce

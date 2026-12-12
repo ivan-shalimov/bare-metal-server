@@ -1,0 +1,1 @@
+Pay atteetion, this configuration manages storages on kube server, be carefull with changing them, test first on virtual server

@@ -1,0 +1,9 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: host-var-kube-data-sc # this stoarage class should be used to store data into var folder on host with dynamically provision a volume 
+provisioner: microk8s.io/hostpath
+reclaimPolicy: Retain
+parameters:
+  pvDir: /var/kube-data
+allowVolumeExpansion: true
