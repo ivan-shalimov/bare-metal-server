@@ -1,0 +1,18 @@
+# Helmfile configuration
+# Documentation: https://helmfile.readthedocs.io/
+
+# Common Helm defaults applied to all releases
+helmDefaults:
+  createNamespace: false
+  wait: true
+  timeout: 300
+  kubeContext: microk8s
+
+# Helm releases
+releases:
+  - name: woodpecker
+    namespace: woodpecker
+    chart: oci://ghcr.io/woodpecker-ci/helm/woodpecker
+    version: 3.7.8
+    values:
+      - values/woodpecker.yaml

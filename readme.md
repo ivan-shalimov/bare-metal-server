@@ -32,7 +32,7 @@ sudo systemctl status ssh
 
 1. Generate a key pair on your client computer with pathphrase(first@name).
 ~~~
-ssh-keygen -o -a 200 -t ed25519 -f "$env:USERPROFILE\.ssh\server_access_id_ed25519" -C "ivan.shalimov@outlook.com" 
+ssh-keygen -o -a 200 -t ed25519 -f "$env:USERPROFILE\.ssh\server_access_id_ed25519" -C "<email>" 
 ~~~
 
 2. Copy your public key to server
@@ -120,6 +120,11 @@ if everything is OK apply with the follwoing command
 
 ~~~
 helmfile apply
+~~~
+
+to destory service 
+~~~
+helmfile destroy
 ~~~
 
 

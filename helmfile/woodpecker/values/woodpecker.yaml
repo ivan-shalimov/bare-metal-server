@@ -1,0 +1,34 @@
+server:
+  env:
+    WOODPECKER_HOST: "http://192.168.0.200:33333"
+    WOODPECKER_ADMIN: 
+      valueFrom:
+        secretKeyRef:
+          name: woodpecker-scr
+          key: admin
+
+    WOODPECKER_OPEN: "true"
+    
+    WOODPECKER_GITHUB: "true"
+    WOODPECKER_GITHUB_CLIENT:  
+      valueFrom:
+        secretKeyRef:
+          name: woodpecker-scr
+          key: client_id
+          
+    WOODPECKER_GITHUB_SECRET:
+      valueFrom:
+        secretKeyRef:
+          name: woodpecker-scr
+          key: client_secret
+
+  persistentVolume:
+    enabled: true
+    size: "1Gi"
+  service:
+    type: LoadBalancer
+    port: 33333
+    annotations: 
+      metallb.universe.tf/allow-shared-ip: "shared-web"
+agent:
+  replicaCount: 1
